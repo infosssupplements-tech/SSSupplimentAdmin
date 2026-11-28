@@ -34,14 +34,15 @@ export default function SpaRoot() {
               <Route path="about" element={<About />} />
               <Route path="contact" element={<Contact />} />
               <Route path="faqs" element={<FAQs />} />
-              <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               <Route path="forgot-password" element={<ForgotPassword />} />
               <Route path="dashboard" element={<InventoryRedirect />} />
               <Route path="workspace" element={<InventoryRedirect />} />
               <Route path="*" element={<NotFound />} />
             </Route>
+            <Route path="/login" element={<Login />} />
           </Routes>
+
         </UIProvider>
       </AuthProvider>
     </BrowserRouter>
