@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import Logo from "./Logo.jsx";
 import { useUI } from "../context/UIContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Footer() {
   const { openWorkspace, openChat } = useUI();
+  const { user } = useAuth();
   const year = new Date().getFullYear();
 
   return (
@@ -101,9 +103,13 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/login" className="text-cream/70 transition-colors hover:text-mint">
+                  <button
+                    type="button"
+                    onClick={() => window.location.assign(user ? "/inventory" : "/login")}
+                    className="text-cream/70 transition-colors hover:text-mint"
+                  >
                     Open dashboard
-                  </Link>
+                  </button>
                 </li>
               </ul>
             </div>
