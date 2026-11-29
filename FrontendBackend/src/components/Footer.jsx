@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
 import Logo from "./Logo.jsx";
 import { useUI } from "../context/UIContext.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
+import { openDashboard } from "../utils/dashboard-navigation.js";
 
 export default function Footer() {
   const { openWorkspace, openChat } = useUI();
-  const { user } = useAuth();
   const year = new Date().getFullYear();
 
   return (
@@ -105,7 +104,7 @@ export default function Footer() {
                 <li>
                   <button
                     type="button"
-                    onClick={() => window.location.assign(user ? "/inventory" : "/login")}
+                    onClick={openDashboard}
                     className="text-cream/70 transition-colors hover:text-mint"
                   >
                     Open dashboard
