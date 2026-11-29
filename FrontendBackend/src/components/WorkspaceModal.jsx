@@ -1,16 +1,33 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import useSWR from "swr";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { useUI } from "../context/UIContext.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
+import { openDashboard } from "../utils/dashboard-navigation.js";
 
-const POINTS = ["Upload study files", "Ask grounded questions", "See the source beside every answer"];
+const POINTS = [
+  "Upload study and reference materials",
+  "Ask questions grounded in your files",
+  "Review each answer with its cited source",
+];
+
+async function fetchWorkspaceSession(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error("Unable to check your account session.");
+  const data = await response.json();
+  return data.user || null;
+}
 
 export default function WorkspaceModal() {
   const { workspaceOpen, closeWorkspace } = useUI();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const dialogRef = useRef(null);
+  const { data: serverUser, isLoading: sessionLoading } = useSWR(
+    "/api/auth/me",
+    fetchWorkspaceSession,
+    { revalidateOnFocus: true, shouldRetryOnError: false },
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -55,7 +72,7 @@ export default function WorkspaceModal() {
             <span className="block text-emerald">Less friction.</span>
           </h2>
           <p className="relative mt-6 max-w-md text-pretty text-ink/60">
-            Bring in your material, ask a question and keep the source beside the answer.
+            Bring your materials into one organized workspace. Ask focused questions and review each answer alongside its source.
           </p>
           <ul className="relative mt-7 space-y-3">
             {POINTS.map((p) => (
@@ -66,14 +83,19 @@ export default function WorkspaceModal() {
             ))}
           </ul>
           <div className="relative mt-9 flex flex-wrap items-center gap-3">
-            {user ? (
+            {sessionLoading ? (
+              <p role="status" className="text-sm text-ink/55">Checking your account…</p>
+            ) : serverUser ? (
               <button
                 type="button"
-                onClick={() => go("/workspace")}
-                className="group inline-flex h-13 items-center gap-3 rounded-xl bg-ink px-6 py-4 font-semibold text-cream transition-colors hover:bg-emerald"
+                onClick={() => {
+                  closeWorkspace();
+                  openDashboard();
+                }}
+                className="group inline-flex min-h-13 items-center gap-3 rounded-xl bg-ink px-6 py-4 font-semibold text-cream transition-colors hover:bg-emerald"
               >
-                Open my workspace
-                <ArrowUpRight className="size-4 transition-transform group-hover:rotate-45" aria-hidden="true" />
+                Go to your dashboard to manage your shop
+                <ArrowUpRight className="size-4 shrink-0 transition-transform group-hover:rotate-45" aria-hidden="true" />
               </button>
             ) : (
               <>
